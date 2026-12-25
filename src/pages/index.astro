@@ -258,42 +258,36 @@ import PageLayout from '../layouts/PageLayout.astro';
     font-weight: 300;
   }
 
-  .signup-form { display: flex; max-width: 500px; }
+  /* <newsletter-signup> builds its own markup. */
+  .signup-inner newsletter-signup { --nls-muted: #c3c2b1; }
 
-  .signup-form input[type="email"] {
-    flex: 1;
+  .signup-inner .nls-row { gap: 0.5rem; }
+
+  .signup-inner .nls-input {
     font-family: var(--sans);
     font-size: 15px;
-    font-weight: 300;
     padding: 15px 18px;
-    border: 1px solid #332f3e;
-    border-right: none;
-    border-radius: 4px 0 0 4px;
-    outline: none;
-    transition: border-color 0.15s;
+    color: #f0ede8;
+    border: 1px solid #6b6678;
+    border-radius: 4px;
   }
 
-  .signup-form input::placeholder { color: #3d3a47; }
-  .signup-form input:focus { border-color: var(--accent); }
+  .signup-inner .nls-input:focus-visible,
+  .signup-inner .nls-button:focus-visible { outline: 2px solid #e09468; }
 
-  .signup-form button {
+  .signup-inner .nls-button {
     font-family: var(--mono);
     font-size: 12px;
-    font-weight: 500;
     letter-spacing: 0.07em;
     text-transform: uppercase;
     padding: 15px 22px;
     background: var(--accent);
     color: #fff;
     border: none;
-    border-radius: 0 4px 4px 0;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.15s;
+    border-radius: 4px;
   }
-  
 
-  .signup-form button:hover { background: #a84908; }
+  .signup-inner .nls-button:hover { background: #a84908; }
 
   .signup-note {
     font-family: var(--mono);
@@ -301,20 +295,6 @@ import PageLayout from '../layouts/PageLayout.astro';
     color: #c3c2b1;
     margin-top: 1.25rem;
   }
-
-  .signup-status {
-    min-height: 1.2em;
-    margin-top: 1rem;
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    transition: color 0.15s;
-  }
-
-  .signup-status.is-submitting { color: #c3c2b1; }
-  .signup-status.is-success    { color: #7fc87f; }
-  .signup-status.is-error      { color: #e09468; }
-
 
   /* ─── Who this is for ───────────────────────────────── */
   .for-section {
@@ -364,13 +344,6 @@ import PageLayout from '../layouts/PageLayout.astro';
     .lesson-link { grid-template-columns: 30px 1fr; }
     .l-arrow { display: none; }
     .signup-band { padding: 4rem 1.5rem; }
-    .signup-form { flex-direction: column; }
-    .signup-form input[type="email"] {
-      border-right: 1px solid #332f3e;
-      border-bottom: none;
-      border-radius: 4px 4px 0 0;
-    }
-    .signup-form button { border-radius: 0 0 4px 4px; }
     .cta-row { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
   }
 </style>
@@ -527,57 +500,28 @@ import PageLayout from '../layouts/PageLayout.astro';
 
   </div><!-- /.col -->
 
-  <!-- Email signup — replace action="#" with your provider endpoint -->
+  <!-- Email signup -->
   <section class="signup-band">
     <div class="signup-inner">
       <div class="signup-kicker">Stay in the loop</div>
       <h2 class="signup-heading">
-        New lessons.<br><em>In your inbox.</em>
+        One email a month.<br><em>Everything I make.</em>
       </h2>
       <p class="signup-sub">
-        Get notified when new lessons drop.
+        From Robert Fauver: new Spec Before You Ship lessons, plus my essays, tools and side projects.
       </p>
-      <form class="signup-form" action="https://buttondown.com/api/emails/embed-subscribe/fauver" method="post">
-        <input type="hidden" name="embed" value="1">
-        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email">
-        <button type="submit">Subscribe →</button>
-      </form>
-      <div id="signup-status" class="signup-status" aria-live="polite" aria-atomic="true"></div>
+      <newsletter-signup source="spec-before-you-ship" heading="" description="" placeholder="your@email.com" button="Subscribe →">
+        <form action="https://buttondown.com/api/emails/embed-subscribe/fauver" method="post">
+          <input type="hidden" name="embed" value="1">
+          <input type="hidden" name="metadata__source" value="spec-before-you-ship">
+          <label>Email address <input type="email" name="email" autocomplete="email" required></label>
+          <button type="submit">Subscribe →</button>
+        <p><a href="https://www.robertfauver.com/privacy">How your email address is used</a></p>
+        </form>
+      </newsletter-signup>
       <p class="signup-note">No spam. Unsubscribe anytime.</p>
     </div>
   </section>
 
-<script>
-  const form = document.querySelector<HTMLFormElement>('.signup-form');
-  const btn = form!.querySelector<HTMLButtonElement>('button[type="submit"]');
-  const statusEl = document.getElementById('signup-status');
-
-  function setState(state: 'idle' | 'submitting' | 'success' | 'error', message = '') {
-    if (!statusEl || !btn) return;
-    statusEl.textContent = message;
-    statusEl.className = 'signup-status' + (state !== 'idle' ? ` is-${state}` : '');
-    btn.disabled = state === 'submitting';
-  }
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    setState('submitting', 'Sending…');
-
-    try {
-      const res = await fetch(form.action, {
-        method: 'POST',
-        body: new FormData(form),
-      });
-
-      if (res.ok) {
-        setState('success', 'You\'re in! Check your inbox to confirm.');
-        form.reset();
-      } else {
-        setState('error', 'Something went wrong. Please try again.');
-      }
-    } catch {
-      setState('error', 'Something went wrong. Please try again.');
-    }
-  });
-</script>
+<script is:inline src="https://www.robertfauver.com/embed/newsletter-signup.js" defer></script>
 </PageLayout>

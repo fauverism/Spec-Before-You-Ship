@@ -511,7 +511,7 @@ pre code {
 
 .sidebar-signup input:focus { border-color: var(--accent); }
 
-.sidebar-signup .sidebar-input-button {
+.sidebar-signup .nls-button {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -524,7 +524,7 @@ pre code {
   transition: background 0.15s;
 }
 
-.sidebar-signup .sidebar-input-button:hover { background: #a84908; }
+.sidebar-signup .nls-button:hover { background: #a84908; }
 
 /* ─── Companion box (dead — elements removed, CSS harmless) ───────────────── */
 
