@@ -79,17 +79,18 @@ const counter = `${String(lessonNum).padStart(2, '0')} / ${lessons.length}`;
     </div>
 
     <div class="sidebar-signup">
-      <div class="ss-label">Stay Updated</div>
-      <form
-        action="https://buttondown.com/api/emails/embed-subscribe/fauver"
-        method="post"
-        class="embeddable-buttondown-form"
-      >
-        <input type="hidden" name="embed" value="1">
-        <label for="bd-email">Enter your email</label>
-        <input type="email" name="email" id="bd-email" />
-        <input type="submit" value="Subscribe" class="sidebar-input-button" />
-      </form>
+      <div class="ss-label">Monthly email</div>
+      <div class="ss-text">Everything Robert Fauver makes, in one email a month.</div>
+      <newsletter-signup source="spec-before-you-ship-lesson" heading="" description="">
+        <form action="https://buttondown.com/api/emails/embed-subscribe/fauver" method="post">
+          <input type="hidden" name="embed" value="1">
+          <input type="hidden" name="metadata__source" value="spec-before-you-ship-lesson">
+          <label>Email address <input type="email" name="email" autocomplete="email" required></label>
+          <button type="submit">Subscribe</button>
+        <p><a href="https://www.robertfauver.com/privacy">How your email address is used</a></p>
+        </form>
+      </newsletter-signup>
+      <script is:inline src="https://www.robertfauver.com/embed/newsletter-signup.js" defer></script>
     </div>
   </aside>
 
